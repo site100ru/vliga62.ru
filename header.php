@@ -27,7 +27,7 @@
 							<div class="d-flex align-items-center gap-3 lh-1 nav-link-text">
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/location-ico.svg" />
 								<span class="local">
-									<?php the_field('company_address_min', 'option'); ?>
+									<?php echo esc_html(vl_contact('address')); ?>
 								</span>
 							</div>
 						</li>
@@ -37,7 +37,7 @@
 							<div class="d-flex align-items-center gap-3 lh-1 nav-link-text">
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/clock-ico.svg" />
 								<span class="time">
-									<?php the_field('company_work_hours', 'option'); ?>
+									<?php echo esc_html(vl_contact('work_hours')); ?>
 								</span>
 							</div>
 						</li>
@@ -49,50 +49,17 @@
 							</button>
 						</li>
 
-						<?php 
-						// Выводим основные телефоны
-						if(have_rows('company_main_phones', 'option')):
-							$phone_count = 0;
-							while(have_rows('company_main_phones', 'option') && $phone_count < 2): the_row();
-								$phone_number = get_sub_field('number');
-								$phone_clean = preg_replace('/\D/', '', $phone_number); // Очищаем от всех символов, кроме цифр
-						?>
+						<?php foreach (array_slice(vl_contact_phones(), 0, 2) as $i => $p): ?>
 							<li class="nav-item me-3">
-								<!-- Телефон <?php echo $phone_count + 1; ?> -->
-								<a class="top-menu-tel nav-link d-flex align-items-center gap-3 lh-1" href="tel:<?php echo $phone_clean; ?>">
+								<!-- Телефон <?php echo $i + 1; ?> -->
+								<a class="top-menu-tel nav-link d-flex align-items-center gap-3 lh-1" href="<?php echo esc_attr(vl_tel_href($p['number'])); ?>">
 									<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/mobile-phone-ico.svg" />
-									<?php echo $phone_number; ?>
+									<?php echo esc_html($p['number']); ?>
 								</a>
 							</li>
-						<?php
-								$phone_count++;
-							endwhile;
-						endif;
-						?>
+						<?php endforeach; ?>
 
-						<?php 
-						// Выводим социальные сети в шапке
-						if(have_rows('company_social_links', 'option')):
-							while(have_rows('company_social_links', 'option')): the_row();
-								$show_in_header = get_sub_field('show_in_header');
-								if($show_in_header):
-									$social_name = get_sub_field('name');
-									$social_link = get_sub_field('link');
-									$social_icon = get_sub_field('icon');
-									
-									if($social_icon && $social_link):
-						?>
-							<li class="nav-item">
-								<a class="nav-link ico-button" href="<?php echo esc_url($social_link); ?>">
-									<img src="<?php echo esc_url($social_icon['url']); ?>" alt="<?php echo esc_attr($social_name); ?>" />
-								</a>
-							</li>
-						<?php
-									endif;
-								endif;
-							endwhile;
-						endif;
-						?>
+						<?php vl_contact_icons(true, 'nav-link ico-button'); ?>
 					</ul>
 				</div>
 			</div>
@@ -105,31 +72,20 @@
 				</a>
 
 				<div class="d-flex d-lg-none flex-column top-menu-tel-wrapper gap-1 my-2">
-					<?php 
-					// Выводим телефоны для мобильной версии
-					if(have_rows('company_main_phones', 'option')):
-						$phone_count = 0;
-						while(have_rows('company_main_phones', 'option') && $phone_count < 2): the_row();
-							$phone_number = get_sub_field('number');
-							$phone_clean = preg_replace('/\D/', '', $phone_number);
-					?>
-						<!-- Телефон <?php echo $phone_count + 1; ?> -->
-						<a class="top-menu-tel nav-link" href="tel:<?php echo $phone_clean; ?>">
-							<?php if($phone_count > 0): ?>
+					<?php foreach (array_slice(vl_contact_phones(), 0, 2) as $i => $p): ?>
+						<!-- Телефон <?php echo $i + 1; ?> -->
+						<a class="top-menu-tel nav-link" href="<?php echo esc_attr(vl_tel_href($p['number'])); ?>">
+							<?php if ($i > 0): ?>
 							<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/mobile-phone-ico.svg" />
 							<?php endif; ?>
-							<?php echo $phone_number; ?>
+							<?php echo esc_html($p['number']); ?>
 						</a>
-					<?php
-							$phone_count++;
-						endwhile;
-					endif;
-					?>
+					<?php endforeach; ?>
 
 					<!-- Время работы -->
 					<div class="d-flex align-items-center gap-3 lh-1 mb-0">
 						<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/clock-ico.svg" />
-						<?php the_field('company_work_hours', 'option'); ?>
+						<?php echo esc_html(vl_contact('work_hours')); ?>
 					</div>
 				</div>
 
@@ -165,56 +121,26 @@
 							<div>
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/location-ico.svg"
 									style="width: 10px" class="me-1" />
-								<?php the_field('company_address_min', 'option'); ?>
+								<?php echo esc_html(vl_contact('address')); ?>
 							</div>
 
-							<?php 
-							// Выводим первый телефон для мобильного меню
-							if(have_rows('company_main_phones', 'option')):
-								the_row();
-								$phone_number = get_sub_field('number');
-								$phone_clean = preg_replace('/\D/', '', $phone_number);
-							?>
+							<?php $p = vl_contact_phones(); if ($p): ?>
 								<!-- Телефон 1 -->
-								<a class="top-menu-tel nav-link fw-bold" href="tel:<?php echo $phone_clean; ?>">
-									<?php echo $phone_number; ?>
+								<a class="top-menu-tel nav-link fw-bold" href="<?php echo esc_attr(vl_tel_href($p[0]['number'])); ?>">
+									<?php echo esc_html($p[0]['number']); ?>
 								</a>
-							<?php
-								reset_rows();
-							endif;
-							?>
+							<?php endif; ?>
 
 							<!-- Время работы -->
 							<div class="mb-2 d-flex">
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/clock-ico.svg" style="width: 10px"
 									class="me-1" />
-								<?php the_field('company_work_hours', 'option'); ?>
+								<?php echo esc_html(vl_contact('work_hours')); ?>
 							</div>
 
 						</li>
 						<li class="nav-item d-lg-none pb-4">
-							<?php 
-							// Выводим социальные сети для мобильного меню
-							if(have_rows('company_social_links', 'option')):
-								while(have_rows('company_social_links', 'option')): the_row();
-									$show_in_header = get_sub_field('show_in_header');
-									if($show_in_header):
-										$social_name = get_sub_field('name');
-										$social_link = get_sub_field('link');
-										$social_icon = get_sub_field('icon');
-										
-										if($social_icon && $social_link):
-							?>
-								<!-- <?php echo esc_html($social_name); ?> -->
-								<a class="ico-button pe-2" href="<?php echo esc_url($social_link); ?>">
-									<img src="<?php echo esc_url($social_icon['url']); ?>" alt="<?php echo esc_attr($social_name); ?>" />
-								</a>
-							<?php
-										endif;
-									endif;
-								endwhile;
-							endif;
-							?>
+							<?php vl_contact_icons(true, 'ico-button pe-2', false); ?>
 						</li>
 					</ul>
 					<!-- End mobile menu -->
@@ -233,23 +159,12 @@
 
 				<div class="d-none d-sm-block d-lg-none flex-column top-menu-tel-wrapper gap-1 my-2">
 					<div class="d-flex d-lg-none flex-column top-menu-tel-wrapper gap-1 my-2">
-						<?php 
-						// Выводим телефоны для мобильной версии фиксированной шапки
-						if(have_rows('company_main_phones', 'option')):
-							$phone_count = 0;
-							while(have_rows('company_main_phones', 'option') && $phone_count < 2): the_row();
-								$phone_number = get_sub_field('number');
-								$phone_clean = preg_replace('/\D/', '', $phone_number);
-						?>
-							<!-- Телефон <?php echo $phone_count + 1; ?> -->
-							<a class="top-menu-tel nav-link" href="tel:<?php echo $phone_clean; ?>">
-								<?php echo $phone_number; ?>
+						<?php foreach (array_slice(vl_contact_phones(), 0, 2) as $i => $p): ?>
+							<!-- Телефон <?php echo $i + 1; ?> -->
+							<a class="top-menu-tel nav-link" href="<?php echo esc_attr(vl_tel_href($p['number'])); ?>">
+								<?php echo esc_html($p['number']); ?>
 							</a>
-						<?php
-								$phone_count++;
-							endwhile;
-						endif;
-						?>
+						<?php endforeach; ?>
 					</div>
 				</div>
 
@@ -283,23 +198,14 @@
 							<!-- Адрес -->
 							<div>
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/location-ico.svg"
-									style="width: 10px" class="me-2" /><?php the_field('company_address_min', 'option'); ?></div>
+									style="width: 10px" class="me-2" /><?php echo esc_html(vl_contact('address')); ?></div>
 
-							<?php 
-							// Выводим первый телефон для мобильного меню фиксированной шапки
-							if(have_rows('company_main_phones', 'option')):
-								the_row();
-								$phone_number = get_sub_field('number');
-								$phone_clean = preg_replace('/\D/', '', $phone_number);
-							?>
+							<?php $p = vl_contact_phones(); if ($p): ?>
 								<!-- Телефон 1 -->
-								<a class="top-menu-tel nav-link" href="tel:<?php echo $phone_clean; ?>">
-									<?php echo $phone_number; ?>
+								<a class="top-menu-tel nav-link" href="<?php echo esc_attr(vl_tel_href($p[0]['number'])); ?>">
+									<?php echo esc_html($p[0]['number']); ?>
 								</a>
-							<?php
-								reset_rows();
-							endif;
-							?>
+							<?php endif; ?>
 
 							<!-- Время работы -->
 							<div class="mb-2 d-flex pb-0 pb-mb-4">
@@ -307,33 +213,13 @@
 									style="width: 10px; position: relative; top: 2px" class="me-2 mb-2" />
 
 								<span class="time" >
-									<?php the_field('company_work_hours', 'option'); ?>
+									<?php echo esc_html(vl_contact('work_hours')); ?>
 								</span>
 							</div>
 
 						</li>
 						<li class="nav-item d-lg-none pb-0">
-							<?php 
-							// Выводим социальные сети для мобильного меню фиксированной шапки
-							if(have_rows('company_social_links', 'option')):
-								while(have_rows('company_social_links', 'option')): the_row();
-									$show_in_header = get_sub_field('show_in_header');
-									if($show_in_header):
-										$social_name = get_sub_field('name');
-										$social_link = get_sub_field('link');
-										$social_icon = get_sub_field('icon');
-										
-										if($social_icon && $social_link):
-							?>
-								<a class="ico-button pe-2" href="<?php echo esc_url($social_link); ?>">
-									<img src="<?php echo esc_url($social_icon['url']); ?>" alt="<?php echo esc_attr($social_name); ?>" />
-								</a>
-							<?php
-										endif;
-									endif;
-								endwhile;
-							endif;
-							?>
+							<?php vl_contact_icons(true, 'ico-button pe-2', false); ?>
 						</li>
 					</ul>
 					<!-- End mobile menu for sliding header -->

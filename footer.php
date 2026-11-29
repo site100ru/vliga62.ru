@@ -31,12 +31,12 @@
 				</div>
 			</div>
 			<div class="col-xl-2 text-end">
-				<?php 
-				$main_phones = get_field('company_main_phones', 'option');
-				if($main_phones && is_array($main_phones) && count($main_phones) > 0): 
-					$phone = $main_phones[0]['number']; // Берем первый номер
+				<?php
+				$main_phones = vl_contact_phones();
+				if ($main_phones):
+					$phone = esc_html($main_phones[0]['number']); // Берем первый номер
 				?>
-				<a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>" class="top-menu-tel nav-link">
+				<a href="<?php echo esc_attr(vl_tel_href($phone)); ?>" class="top-menu-tel nav-link">
 					<?php 
 					// Получаем иконку телефона, если есть
 					$phone_icon = get_field('phone_icon1', 'option');
@@ -55,7 +55,7 @@
 		<div class="row">
 			<div class="col py-4 d-flex justify-content-center align-items-center">
 				<ul class="nav footer-nav align-items-center">
-					<?php if(get_field('company_address_min', 'option')): ?>
+					<?php if(esc_html(vl_contact('address'))): ?>
 					<li class="nav-item me-3">
 						<div class="d-flex align-items-center gap-3 lh-1" style="color: #c8c8c8">
 							<?php 
@@ -69,13 +69,13 @@
 							<?php endif; ?>
 							
 							<span class="local">
-								<?php echo nl2br(get_field('company_address_min', 'option')); ?>
+								<?php echo nl2br(esc_html(vl_contact('address'))); ?>
 							</span>
 						</div>
 					</li>
 					<?php endif; ?>
 					
-					<?php if(get_field('company_work_hours', 'option')): ?>
+					<?php if(esc_html(vl_contact('work_hours'))): ?>
 					<li class="nav-item me-3">
 						<div class="d-flex align-items-center gap-3 lh-1" style="color: #c8c8c8">
 							<?php 
@@ -88,14 +88,14 @@
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/clock-ico.svg" />
 							<?php endif; ?>
 							<span class="time">
-								<?php echo nl2br(get_field('company_work_hours', 'option')); ?>	
+								<?php echo nl2br(esc_html(vl_contact('work_hours'))); ?>	
 							</span>
 						</div>
 					</li>
 					<?php endif; ?>
 					
 					<?php 
-					$emails = get_field('company_emails', 'option');
+					$emails = vl_contact_emails();
 					if($emails && is_array($emails) && count($emails) > 0): 
 						$email = $emails[0]['email']; // Берем первый email
 					?>
@@ -110,9 +110,9 @@
 								<?php else: // Запасной вариант, если иконки нет ?>
 									<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/email-ico.svg" />
 								<?php endif; ?>
-								<?php echo $email; ?>
+								<?php echo esc_html($email); ?>
 								<?php if(!empty($emails[0]['description'])): ?>
-									<span class="email-desc">(<?php echo $emails[0]['description']; ?>)</span>
+									<span class="email-desc">(<?php echo esc_html($emails[0]['description']); ?>)</span>
 								<?php endif; ?>
 							</a>
 						</li>
@@ -140,26 +140,7 @@
 		<div class="row justify-content-center footer-icon">
 			<div class="col">
 				<ul class="nav justify-content-center">
-					<?php 
-					$social_links = get_field('company_social_links', 'option');
-					if($social_links && is_array($social_links)): 
-						foreach($social_links as $social): 
-							if(!empty($social['show_in_footer']) && $social['show_in_footer']):
-					?>
-						<li class="nav-item">
-							<a class="nav-link ico-button px-2" href="<?php echo esc_url($social['link']); ?>" title="<?php echo esc_attr($social['name']); ?>">
-								<?php if($social['icon'] && is_array($social['icon'])): ?>
-									<img src="<?php echo esc_url($social['icon']['url']); ?>" alt="<?php echo esc_attr($social['name']); ?>" />
-								<?php else: ?>
-									<?php echo esc_html($social['name']); ?>
-								<?php endif; ?>
-							</a>
-						</li>
-					<?php 
-							endif;
-						endforeach;
-					endif; 
-					?>
+					<?php vl_contact_icons(false, 'nav-link ico-button px-2'); ?>
 				</ul>
 			</div>
 		</div>
@@ -175,7 +156,7 @@
 						class="img-fluid" />
 				</a>
 				<ul class="ps-0 pt-5 pt-md-3 pb-2 navbar-nav">
-					<?php if(get_field('company_address_min', 'option')): ?>
+					<?php if(esc_html(vl_contact('address'))): ?>
 					<li class="nav-item">
 						<div class="nav-link ps-0 pb-2">
 							<?php 
@@ -187,12 +168,12 @@
 							<?php else: // Запасной вариант, если иконки нет ?>
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/location-ico.svg" class="me-2" />
 							<?php endif; ?>
-							<span><?php echo get_field('company_address_min', 'option'); ?></span>
+							<span><?php echo esc_html(vl_contact('address')); ?></span>
 						</div>
 					</li>
 					<?php endif; ?>
 
-					<?php if(get_field('company_work_hours', 'option')): ?>
+					<?php if(esc_html(vl_contact('work_hours'))): ?>
 					<li class="nav-item">
 						<div class="nav-link ps-0 py-2">
 							<?php 
@@ -204,13 +185,13 @@
 							<?php else: // Запасной вариант, если иконки нет ?>
 								<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/clock-ico.svg" class="me-2" />
 							<?php endif; ?>
-							<span><?php echo nl2br(get_field('company_work_hours', 'option')); ?></span>
+							<span><?php echo nl2br(esc_html(vl_contact('work_hours'))); ?></span>
 						</div>
 					</li>
 					<?php endif; ?>
 					
 					<?php 
-					$emails = get_field('company_emails', 'option');
+					$emails = vl_contact_emails();
 					if($emails && is_array($emails) && count($emails) > 0): 
 						$email = $emails[0]['email']; // Берем первый email
 					?>
@@ -225,9 +206,9 @@
 								<?php else: // Запасной вариант, если иконки нет ?>
 									<img src="<?php echo get_template_directory_uri(); ?>/assets/img/ico/email-ico.svg" class="me-2" />
 								<?php endif; ?>
-								<?php echo $email; ?>
+								<?php echo esc_html($email); ?>
 								<?php if(!empty($emails[0]['description'])): ?>
-									<span class="email-desc">(<?php echo $emails[0]['description']; ?>)</span>
+									<span class="email-desc">(<?php echo esc_html($emails[0]['description']); ?>)</span>
 								<?php endif; ?>
 							</a>
 						</li>
@@ -249,13 +230,12 @@
 					</li>
 				</ul>
 				
-				<?php 
-				
-				$main_phones = get_field('company_main_phones', 'option');
-				if($main_phones && is_array($main_phones) && count($main_phones) > 0): 
-					$phone = $main_phones[0]['number']; // Берем первый номер
+				<?php
+				$main_phones = vl_contact_phones();
+				if ($main_phones):
+					$phone = esc_html($main_phones[0]['number']); // Берем первый номер
 				?>
-				<a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>" class="top-menu-tel nav-link active">
+				<a href="<?php echo esc_attr(vl_tel_href($phone)); ?>" class="top-menu-tel nav-link active">
 					<?php 
 					// Получаем иконку телефона, если есть
 					$phone_icon = get_field('phone_icon1', 'option');
@@ -270,29 +250,7 @@
 				<?php endif; ?>
 				
 				<ul class="nav pt-4 pb-3">
-					<?php 
-					$social_links = get_field('company_social_links', 'option');
-					if($social_links && is_array($social_links)): 
-						foreach($social_links as $social): 
-							if(!empty($social['show_in_footer']) && $social['show_in_footer']):
-					?>
-						<li class="nav-item">
-							<a class="nav-link ico-button px-2" href="<?php echo esc_url($social['link']); ?>" title="<?php echo esc_attr($social['name']); ?>">
-								<?php if($social['icon'] && is_array($social['icon'])): ?>
-									<img src="<?php echo esc_url($social['icon']['url']); ?>" alt="<?php echo esc_attr($social['name']); ?>" />
-								<?php else: ?>
-								
-															<span><?php echo nl2br(get_field('company_work_hours', 'option')); ?></span>
-
-									
-								<?php endif; ?>
-							</a>
-						</li>
-					<?php 
-							endif;
-						endforeach;
-					endif; 
-					?>
+					<?php vl_contact_icons(false, 'nav-link ico-button px-2'); ?>
 				</ul>
                 
 				<div class="row footer-menu">

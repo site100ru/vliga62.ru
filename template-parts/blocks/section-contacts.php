@@ -13,19 +13,15 @@ if (!empty($block['className'])) {
   $className .= ' ' . $block['className'];
 }
 
-// Получаем данные из настроек сайта
-$address = get_field('company_address', 'option');
-$work_hours = get_field('company_work_hours', 'option');
+$address = vl_contact('address_full') ?: vl_contact('address');
+$work_hours = vl_contact('work_hours');
 
 // Телефоны
-$main_phones = get_field('company_main_phones', 'option');
-$department_phones = get_field('company_department_phones', 'option');
+$main_phones = vl_contact_phones();
+$department_phones = vl_contact_phones('dept');
 
 // Email
-$emails = get_field('company_emails', 'option');
-
-// Социальные сети
-$social_links = get_field('company_social_links', 'option');
+$emails = vl_contact_emails();
 
 // Иконки
 $points_image = get_field('points_image', 'option');
@@ -106,7 +102,7 @@ $contacts_title = get_field('contacts_title', 'option') ?: 'Контакты';
                 <?php echo esc_html($phone['number']); ?>
               </a>
               <?php if (!empty($phone['description'])): ?>
-                <span><?php echo esc_html($phone['description']); ?></span>
+                <span class="ms-1"><?php echo esc_html($phone['description']); ?></span>
               <?php endif; ?>
             </div>
           <?php endforeach; endif; ?>
@@ -127,7 +123,7 @@ $contacts_title = get_field('contacts_title', 'option') ?: 'Контакты';
                 <?php echo esc_html($phone['number']); ?>
               </a>
               <?php if (!empty($phone['description'])): ?>
-                <span><?php echo esc_html($phone['description']); ?></span>
+                <span class="ms-1"><?php echo esc_html($phone['description']); ?></span>
               <?php endif; ?>
             </div>
           <?php endforeach; endif; ?>
@@ -147,7 +143,7 @@ $contacts_title = get_field('contacts_title', 'option') ?: 'Контакты';
                 <?php echo esc_html($email['email']); ?>
               </a>
               <?php if (!empty($email['description'])): ?>
-                <span><?php echo esc_html($email['description']); ?></span>
+                <span class="ms-1"><?php echo esc_html($email['description']); ?></span>
               <?php endif; ?>
             </div>
           <?php endforeach; endif; ?>
@@ -165,16 +161,9 @@ $contacts_title = get_field('contacts_title', 'option') ?: 'Контакты';
     </div>
 
     <!-- Социальные сети -->
-    <?php if (!empty($social_links) && is_array($social_links)): ?>
+    <?php if (vl_contact_links()): ?>
       <div class="d-flex justify-content-center gap-4 flex-wrap">
-        <?php foreach ($social_links as $social): ?>
-          <?php if (!empty($social['link']) && !empty($social['icon'])): ?>
-            <a href="<?php echo esc_url($social['link']); ?>" target="_blank">
-              <img src="<?php echo esc_url($social['icon']['url']); ?>"
-                alt="<?php echo esc_attr($social['name'] ?: 'Социальная сеть'); ?>" style="width: 40px" />
-            </a>
-          <?php endif; ?>
-        <?php endforeach; ?>
+        <?php vl_contact_icons(false, 'd-inline-block', false); ?>
       </div>
     <?php endif; ?>
   </div>

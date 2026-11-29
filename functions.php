@@ -182,7 +182,7 @@ function theme_enqueue_styles_scripts()
 {
 	// Регистрация и подключение стилей
 	wp_enqueue_style('bootstrap', get_template_directory_uri() . '/assets/css/bootstrap.min.css', array(), '1.0');
-	wp_enqueue_style('theme-style', get_template_directory_uri() . '/assets/css/theme.css', array('bootstrap'), '1.0');
+	wp_enqueue_style('theme-style', get_template_directory_uri() . '/assets/css/theme.css', array('bootstrap'), filemtime(get_template_directory() . '/assets/css/theme.css'));
 	wp_enqueue_style('font-style', get_template_directory_uri() . '/assets/css/font.css', array(), '1.0');
 	wp_enqueue_style('glide-core', 'https://cdn.jsdelivr.net/npm/@glidejs/glide/dist/css/glide.core.min.css', array(), '1.0');
 
@@ -196,7 +196,7 @@ function theme_enqueue_styles_scripts()
 
 	// ScrollReveal для анимации
 	wp_enqueue_script('scrollreveal', 'https://unpkg.com/scrollreveal', array(), '1.0', true);
-	wp_enqueue_script('scrollreveal-init', get_template_directory_uri() . '/assets/js/scrollreveal-init.js', array('scrollreveal'), '1.0', true);
+	wp_enqueue_script('scrollreveal-init', get_template_directory_uri() . '/assets/js/scrollreveal-init.js', array('scrollreveal'), filemtime(get_template_directory() . '/assets/js/scrollreveal-init.js'), true);
 
 	// Общие скрипты темы
 	wp_enqueue_script('theme-script', get_template_directory_uri() . '/assets/js/theme.js', array('jquery', 'bootstrap-bundle'), '1.0', true);
@@ -205,7 +205,7 @@ function theme_enqueue_styles_scripts()
 	wp_add_inline_script('jquery-core', 'var $ = jQuery;');
 
 
-	if (is_front_page()) {
+	if (vl_overlay_header()) {
 		// Регистрируем скрипт
 		wp_register_script('logo-switch', get_template_directory_uri() . '/assets/js/logo-switch.js', array('jquery'), '1.0', true);
 
@@ -264,7 +264,7 @@ add_action('after_setup_theme', 'theme_setup');
 function theme_body_classes($classes)
 {
 	// Добавление класса для главной страницы
-	if (is_front_page()) {
+	if (vl_overlay_header()) {
 		$classes[] = 'home-page';
 	}
 
@@ -279,7 +279,7 @@ function theme_header_class()
 {
 	$header_class = 'header-top py-0';
 
-	if (is_front_page()) {
+	if (vl_overlay_header()) {
 		$header_class .= ' header-nav-index';
 	}
 
@@ -327,7 +327,11 @@ add_action('admin_post_nopriv_send_callback', 'handle_callback_form');
 /**
  * Регистрация кастомных блоков ACF
  */
+require_once get_template_directory() . '/inc/home-blocks.php';
+
 add_action('acf/init', function () {
+	require_once get_template_directory() . '/inc/acf-local-fields.php';
+
 	if (function_exists('acf_register_block_type')) {
 		// Section Hero Block
 		acf_register_block_type([
@@ -637,6 +641,58 @@ add_action('acf/init', function () {
 				)
 			),
 		));
+
+		// Секция Наши работы (локальное дополнение)
+		acf_register_block_type([
+			'name' => 'section-works',
+			'title' => 'Секция Наши работы',
+			'description' => 'Сетка карточек работ с изображением, названием и ссылкой',
+			'render_template' => get_template_directory() . '/template-parts/blocks/section-works.php',
+			'category' => 'custom-blocks',
+			'icon' => 'portfolio',
+			'keywords' => ['работы', 'портфолио', 'карточки'],
+			'mode' => 'preview',
+			'supports' => ['align' => false, 'mode' => true],
+		]);
+
+		// Галерея с текстом (локальное дополнение)
+		acf_register_block_type([
+			'name' => 'product-gallery',
+			'title' => 'Галерея с текстом',
+			'description' => 'Карусель изображений с увеличением на весь экран и текстом',
+			'render_template' => get_template_directory() . '/template-parts/blocks/product-gallery.php',
+			'category' => 'custom-blocks',
+			'icon' => 'format-gallery',
+			'keywords' => ['галерея', 'товар', 'карусель'],
+			'mode' => 'preview',
+			'supports' => ['align' => false, 'mode' => true],
+		]);
+
+		// Секция Сертификаты (локальное дополнение; отдельно от GH-блока certificates)
+		acf_register_block_type([
+			'name' => 'section-certificates',
+			'title' => 'Секция Сертификаты',
+			'description' => 'Карусель сертификатов и лицензий с увеличением',
+			'render_template' => get_template_directory() . '/template-parts/blocks/section-certificates.php',
+			'category' => 'custom-blocks',
+			'icon' => 'awards',
+			'keywords' => ['сертификаты', 'лицензии', 'карусель'],
+			'mode' => 'preview',
+			'supports' => ['align' => false, 'mode' => true],
+		]);
+
+		// Страница настроек сайта (опции ACF: company_*, certificates)
+		if (function_exists('acf_add_options_page')) {
+			acf_add_options_page([
+				'page_title' => 'Настройки сайта',
+				'menu_title' => 'Настройки сайта',
+				'menu_slug' => 'theme-general-settings',
+				'capability' => 'edit_posts',
+				'redirect' => false,
+				'position' => '59',
+				'icon_url' => 'dashicons-admin-settings',
+			]);
+		}
 
 		// Здесь можно добавить регистрацию других блоков
 	}
@@ -1041,7 +1097,7 @@ add_filter('nav_menu_css_class', 'add_menu_parent_class', 10, 2);
  */
 function add_home_page_classes()
 {
-	if (is_front_page() || is_home()) {
+	if (vl_overlay_header() || is_home()) {
 		?>
 		<script>
 			document.addEventListener('DOMContentLoaded', function () {
@@ -1064,3 +1120,35 @@ function add_home_page_classes()
 	}
 }
 add_action('wp_footer', 'add_home_page_classes');
+
+
+/**
+ * Значения подвала из ACF-опций с запасными значениями (если опции не заполнены).
+ */
+function vl_footer_opt($name)
+{
+	$value = function_exists('get_field') ? get_field($name, 'option') : null;
+
+	if ($name === 'company_emails' && is_array($value)) {
+		foreach ($value as $i => $row) {
+			if (!empty($row['email']) && stripos($row['email'], 'kuhnya62') !== false) {
+				$value[$i]['email'] = 'v-liga62@mail.ru';
+			}
+		}
+	}
+
+	if (!empty($value)) {
+		return $value;
+	}
+
+	$defaults = array(
+		'company_main_phones' => array(array('number' => '8 (491) 255-55-05')),
+		'company_address_min' => "гор. Рязань,\nКасимовское ш., 8",
+		'company_work_hours'  => "Пн-Сб: 10:00-19:00\nВс: 10:00-17:00",
+		'company_emails'      => array(array('email' => 'v-liga62@mail.ru')),
+	);
+
+	return isset($defaults[$name]) ? $defaults[$name] : $value;
+}
+
+require_once get_template_directory() . '/inc/contacts.php';

@@ -210,7 +210,7 @@ a:hover {
 }
 
 .bg-dark {
-	background-color: #323232;
+	background-color: #323232 !important;
 }
 
 .text-secondary {
@@ -503,7 +503,14 @@ td span {
 
 #carouselMain {
 	height: 100vh;
-	margin-top: calc(-1 * var(--header-height));
+}
+
+.home-page header.header-nav-index {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 20;
 }
 
 #carouselMain h1,

@@ -14,9 +14,17 @@ if (!empty($block['className'])) {
     $className .= ' ' . $block['className'];
 }
 
-// Координаты маркера и центра карты (можно сделать полями ACF в будущем)
-$lat = 54.625292;
-$lng = 39.771248;
+// Координаты, масштаб, подсказка и высота: поля ACF, при пустых значениях - прежние значения темы
+$lat = (float) str_replace(',', '.', trim((string) get_field('latitude')));
+$lng = (float) str_replace(',', '.', trim((string) get_field('longitude')));
+if (!$lat || !$lng) {
+    $lat = 54.625292;
+    $lng = 39.771248;
+}
+$zoom_field = (int) get_field('zoom');
+$hint = trim((string) get_field('placemark_hint'));
+$height = (int) get_field('height');
+$map_style = $height > 0 ? ' style="height: ' . $height . 'px"' : '';
 
 // Путь к иконке маркера
 $marker_icon = get_template_directory_uri() . '/assets/img/ico/placemark.png';
@@ -26,7 +34,7 @@ $marker_icon = get_template_directory_uri() . '/assets/img/ico/placemark.png';
 <div id="<?php echo esc_attr($id); ?>" class="container mb-5 <?php echo esc_attr($className); ?>">
     <div class="row">
         <div class="col" id="map2">
-            <div id="<?php echo esc_attr($map_id); ?>" ></div>
+            <div id="<?php echo esc_attr($map_id); ?>"<?php echo $map_style; ?>></div>
         </div>
     </div>
 </div>
@@ -55,7 +63,8 @@ $marker_icon = get_template_directory_uri() . '/assets/img/ico/placemark.png';
             ymaps.ready(function() {
                 // Определяем размер экрана для масштаба
                 var screenWidth = document.documentElement.clientWidth;
-                var zoom = screenWidth > 1000 ? 17 : 15;
+                var zoom = <?php echo $zoom_field > 0 ? $zoom_field : 0; ?> || (screenWidth > 1000 ? 17 : 15);
+                <?php if ($zoom_field > 0): ?>if (screenWidth <= 1000) { zoom = Math.max(0, zoom - 2); }<?php endif; ?>
                 
                 // Координаты центра и маркера
                 var center = [<?php echo esc_js($lat); ?>, <?php echo esc_js($lng); ?>];
@@ -69,7 +78,7 @@ $marker_icon = get_template_directory_uri() . '/assets/img/ico/placemark.png';
                 // Создание маркера
                 var myPlacemark = new ymaps.Placemark(
                     center,
-                    {},
+                    { hintContent: <?php echo wp_json_encode($hint); ?> },
                     {
                         iconLayout: 'default#image',
                         iconImageHref: '<?php echo esc_js($marker_icon); ?>',

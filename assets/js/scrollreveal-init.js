@@ -32,6 +32,13 @@ document.addEventListener('DOMContentLoaded', function () {
     delay: 400,
   });
 
+  sr.reveal('.section-title h2', { origin: 'bottom', delay: 200 });
+  sr.reveal('.title-points', { origin: 'bottom', delay: 400 });
+  sr.reveal('.reveal-card', { origin: 'bottom', distance: '30px', interval: 100 });
+  sr.reveal('.reveal-up', { origin: 'bottom', delay: 200 });
+  sr.reveal('.section-works .work-item', { origin: 'bottom', distance: '30px', interval: 100 });
+  sr.reveal('.section-advantages .section-content-grid > div', { origin: 'bottom', distance: '30px', interval: 100 });
+
   // Анимация заголовков
   sr.reveal('.section-director-name', {
     origin: 'bottom',

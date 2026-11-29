@@ -17,6 +17,8 @@ if (!empty($block['className'])) {
 $background_color = get_field('background_color') ?: 'light';
 $section_title = get_field('section_title') ?: 'Наши работы';
 $selected_category = get_field('project_category'); // Новое поле для выбора категории
+$projects_count = (int) get_field('projects_count') ?: 6;
+$button_text = get_field('button_text') ?: 'Смотреть все';
 
 // Определяем классы на основе настроек
 $section_class = 'section section-works';
@@ -26,7 +28,7 @@ $title_class = $background_color === 'dark' ? 'text-white' : 'text-dark';
 // Формируем аргументы для запроса проектов
 $args = array(
   'post_type' => 'project',
-  'posts_per_page' => 6,
+  'posts_per_page' => $projects_count,
   'post_status' => 'publish',
   'orderby' => 'date',
   'order' => 'DESC'
@@ -40,6 +42,17 @@ if (!empty($selected_category)) {
       'field'    => 'term_id',
       'terms'    => $selected_category,
     ),
+  );
+}
+
+$picked = array_filter(array_map('intval', (array) get_field('projects')));
+if ($picked) {
+  $args = array(
+    'post_type' => 'project',
+    'post_status' => 'publish',
+    'post__in' => $picked,
+    'orderby' => 'post__in',
+    'posts_per_page' => count($picked),
   );
 }
 
@@ -72,7 +85,7 @@ $recent_projects = new WP_Query($args);
               <img src="<?php echo esc_url($thumbnail); ?>" alt="<?php echo esc_attr(get_the_title()); ?>"
                 class="img-fluid work-image w-100" />
               <div class="work-text text-white">
-                <p><?php echo esc_html($excerpt); ?></p>
+                <p class="line-clamp-2"><?php echo esc_html(get_the_title()); ?></p>
               </div>
             </a>
           </div>
@@ -87,7 +100,7 @@ $recent_projects = new WP_Query($args);
     ?>
     
     <div class="text-center mt-5">
-      <a href="/portfolio" class="btn btn-primary px-4 py-2">Смотреть все</a>
+      <a href="<?php echo esc_url(home_url('/portfolio/')); ?>" class="btn btn-primary px-4 py-2"><?php echo esc_html($button_text); ?></a>
     </div>
   </div>
 </section>
